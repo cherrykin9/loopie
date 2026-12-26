@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ItemIcon } from "@/components/ItemIcon";
 import { Loopie } from "@/components/mascot/Loopie";
 
 export const metadata: Metadata = {
@@ -8,12 +9,12 @@ export const metadata: Metadata = {
 };
 
 const EXAMPLES = [
-  { icon: "🐱", item: "Litter box", detail: "Wash · 2 days overdue", label: "Overdue", border: "border-l-red-orange", soft: "bg-terracotta-soft" },
-  { icon: "💧", item: "Water fountain", detail: "Change filter · due today", label: "Due soon", border: "border-l-amber", soft: "bg-amber-soft" },
-  { icon: "🪴", item: "Monstera", detail: "Water · due in 5 days", label: "On track", border: "border-l-sage", soft: "bg-sage-soft" },
+  { icon: "🐱", item: "Litter box", detail: "Wash · 2 days overdue", label: "Overdue", wash: "bg-[url(/icons/wash-overdue.webp)]", soft: "bg-terracotta-soft" },
+  { icon: "💧", item: "Water fountain", detail: "Change filter · due today", label: "Due soon", wash: "bg-[url(/icons/wash-due_soon.webp)]", soft: "bg-amber-soft" },
+  { icon: "🪴", item: "Monstera", detail: "Water · due in 5 days", label: "On track", wash: "bg-[url(/icons/wash-on_track.webp)]", soft: "bg-sage-soft" },
 ];
 
-const CARD = "bg-card-bg rounded-2xl shadow-[0_2px_10px_rgba(74,66,59,0.06)]";
+const CARD = "bg-card-bg rounded-2xl border border-[#E9DFD1]";
 
 function Step({ title, text, children }: { title: string; text: string; children: React.ReactNode }) {
   return (
@@ -52,9 +53,9 @@ export default function WelcomePage() {
           <Step title="2. See what’s due" text="The most overdue things float to the top.">
             <ul className="flex flex-col gap-2">
               {EXAMPLES.map((e) => (
-                <li key={e.item} className={`${CARD} flex items-center gap-3 px-3 py-3 border-l-4 ${e.border}`}>
-                  <span aria-hidden="true" className={`w-10 h-10 shrink-0 rounded-xl ${e.soft} flex items-center justify-center text-xl`}>
-                    {e.icon}
+                <li key={e.item} className={`${CARD} flex items-center gap-2.5 pl-2 pr-3 py-2.5`}>
+                  <span aria-hidden="true" className={`w-[54px] h-[54px] shrink-0 bg-contain ${e.wash} flex items-center justify-center`}>
+                    <ItemIcon icon={e.icon} size={46} />
                   </span>
                   <span className="flex-1 min-w-0">
                     <span className="block font-bold">{e.item}</span>

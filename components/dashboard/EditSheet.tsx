@@ -4,6 +4,7 @@ import { useState } from "react";
 import { BottomSheet } from "./BottomSheet";
 import { IntervalChips } from "./IntervalChips";
 import { markTaskDone, updateTask, removeItem } from "@/app/actions";
+import { ItemIcon } from "@/components/ItemIcon";
 import type { TaskWithStatus } from "@/lib/tasks";
 
 export function EditSheet({
@@ -63,7 +64,7 @@ function EditSheetContent({ task, onClose }: { task: TaskWithStatus; onClose: ()
   return (
     <>
       <div className="flex items-center gap-3 mb-5">
-        <span className="text-3xl leading-none">{task.item_icon}</span>
+        <ItemIcon icon={task.item_icon} size={60} />
         <div>
           <p className="font-bold text-charcoal">{task.item_name}</p>
           <p className="text-sm text-charcoal-soft">{task.task_name}</p>

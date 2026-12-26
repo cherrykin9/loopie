@@ -18,7 +18,7 @@ export function SummaryPills({
       {pills.map((pill) => (
         <div
           key={pill.label}
-          className="bg-card-bg rounded-2xl px-3 py-4 text-center shadow-[0_2px_10px_rgba(74,66,59,0.06)]"
+          className="bg-card-bg rounded-2xl px-3 py-4 text-center border border-[#E9DFD1]"
         >
           <div className={`text-2xl font-extrabold ${pill.color}`}>{pill.count}</div>
           <div className="text-[10px] font-bold uppercase tracking-wide text-charcoal-soft mt-1">

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<!-- Source for public/icons and public/loopie. Edit a drawing here, then run: node art/render.mjs -->
+<html lang="en"><meta charset="utf-8"><title>Loopie artwork</title>
+<style>body{margin:0;background:transparent}svg{position:absolute;overflow:hidden}</style>
+<svg width="0" height="0"><defs>
+<filter id="wash" filterUnits="userSpaceOnUse" x="-80" y="-80" width="260" height="260" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="3" seed="3" result="n"/>
+ <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="s"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="4" seed="11"/>
+ <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.6 0 0 0 -.62" result="p"/>
+ <feComposite in="s" in2="p" operator="in" result="w"/>
+ <feGaussianBlur in="s" stdDeviation="1.6" result="b"/>
+ <feComposite in="s" in2="b" operator="out" result="e"/>
+ <feMerge><feMergeNode in="w"/><feMergeNode in="e"/></feMerge>
+</filter>
+<!-- same wobble as wash, no pigment: white underneath so overlaps don't go muddy -->
+<filter id="base" filterUnits="userSpaceOnUse" x="-80" y="-80" width="260" height="260" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="3" seed="3" result="n"/>
+ <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter id="pencil" filterUnits="userSpaceOnUse" x="-80" y="-80" width="260" height="260">
+ <feTurbulence type="fractalNoise" baseFrequency=".12" numOctaves="2" seed="5" result="n"/>
+ <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="s"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="2"/>
+ <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.4 0 0 0 -.4" result="g"/>
+ <feComposite in="s" in2="g" operator="in"/>
+</filter></defs></svg>
+<script>
+const W=(s,o=1)=>`<g filter="url(#wash)" opacity="${o}" style="mix-blend-mode:multiply">${s}</g>`;
+const P=(s,w=1)=>`<g filter="url(#pencil)" fill="none" stroke="#6E5546" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity=".85">${s}</g>`;
+const p=d=>`<path d="${d}"/>`;
+const c=(x,y,rx,ry=rx)=>`M${x-rx} ${y}a${rx} ${ry} 0 1 0 ${2*rx} 0a${rx} ${ry} 0 1 0 ${-2*rx} 0Z`;
+// F: filled shape with outline. T: tint over it (shadow, pattern). S: thick painted stroke. L: pencil line.
+const F=(d,f,line=1)=>`<path d="${d}" fill="#FFFAF3" filter="url(#base)"/>`+W(`<path d="${d}" fill="${f}"/>`)+(line?P(p(d)):'');
+const T=(d,f,o=.55)=>W(`<path d="${d}" fill="${f}"/>`,o);
+const S=(d,f,w)=>{const a=`d="${d}" fill="none" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;return`<path ${a} stroke="#FFFAF3" filter="url(#base)"/>`+W(`<path ${a} stroke="${f}"/>`)};
+const L=(d,w)=>P(p(d),w);
+const O=(d,f,o=1)=>`<path d="${d}" fill="${f}" opacity="${o}"/>`;
+const R=(t,s)=>`<g transform="${t}">${s}</g>`;
+
+const POT=F('M33 71L67 71L62 94Q50 97 38 94Z','#D98A66')+T('M55 74L66 74L61 93L53 94Z','#B9603F')+F('M30 64H70V73H30Z','#C9714C');
+const leaf='M0 0C-5 5-16 4-20-4L-9-9L-23-10C-25-17-24-22-21-27L-9-19L-18-33C-13-40-6-43 0-47C6-43 13-40 18-33L9-19L21-27C24-22 25-17 23-10L9-9L20-4C16 4 5 5 0 0Z';
+const BODY='M36 55C27 66 25 82 29 92Q50 97 70 92C74 80 72 65 63 55Z';
+const legs=L('M44 93V83M56 93V83');
+const eyes=(y,a=40,b=60)=>O(c(a,y,2.9,3.5)+c(b,y,2.9,3.5),'#4A3B33');
+const sock=(f,t)=>F('M36 10H58V50C58 57 62 58 70 62C82 68 81 85 67 85C52 85 36 74 36 58Z',f)+T('M36 10H58V21H36Z',t,.9)+T('M66 60C82 66 82 84 68 85C62 80 61 68 66 60Z',t,.9)+T('M36 27H58V32H36ZM36 38H58V43H36Z',t,.6);
+
+const ART={
+plant:S('M53 66Q54 60 55 54M47 66Q44 62 40 58','#6E9A62',3)+R('translate(41 60) rotate(-52) scale(.82)',F(leaf,'#8DB07A')+L('M0 0V-36'))+R('translate(56 56) rotate(16) scale(1.08)',F(leaf,'#5F9160')+L('M0 0V-36'))+POT,
+cactus:F('M42 58H30C20 58 17 50 17 44V36C17 28 29 28 29 36V42C29 45 30 46 33 46H42Z','#86AD74')+F('M58 51H70C80 51 83 44 83 38V29C83 21 71 21 71 29V36C71 39 70 40 67 40H58Z','#86AD74')+F('M38 68V30C38 10 62 10 62 30V68Z','#6B9C66')+L('M46 24V60M54 24V60M34 52L31 54M68 46L71 48M23 38V44M77 31V38')+F(c(44,14,5)+c(56,14,5)+c(50,9,5)+c(50,17,5),'#E58F93',0)+O(c(50,13,2.6),'#E9B84D')+POT,
+dog:S('M68 86C82 84 88 74 85 63','#B98253',7)+F(BODY,'#D9AC78')+F(c(50,79,11,14),'#FFF4E2',0)+legs+F('M28 34C28 17 38 9 50 9C62 9 72 17 72 34C72 50 62 58 50 58C38 58 28 50 28 34Z','#DFB383')+T('M53 11C66 12 72 22 71 36C66 44 54 42 53 32Z','#A66B3E',.6)+F('M36 13C22 9 13 22 15 40C16 50 26 51 29 41C31 32 31 22 36 13Z','#9C6640')+F('M64 13C78 9 87 22 85 40C84 50 74 51 71 41C69 32 69 22 64 13Z','#9C6640')+F(c(50,46,12,9),'#FFF4E2',0)+eyes(32)+T('M46 50H54V56C54 61 46 61 46 56Z','#DB7C78',.9)+O('M45 40H55Q55 46 50 46Q45 46 45 40Z','#4A3B33')+L('M50 46Q48 52 43 50M50 46Q52 52 57 50')+S('M35 59Q50 66 65 59','#C4553C',4.5)+O(c(50,65,3.6),'#E9B84D'),
+cat:S('M68 90C86 92 92 78 85 68C81 62 75 66 79 72','#DB9350',8)+F(BODY,'#E5A565')+T('M29 68L39 71L27 76ZM71 68L61 71L73 76Z','#B8662F',.75)+F(c(50,79,10,13),'#FFF4E2',0)+legs+F('M27 37C26 26 26 17 29 9L41 18Q50 16 58 18L70 9C74 17 74 27 73 37C73 51 62 58 50 58C38 58 27 51 27 37Z','#E8A862')+T('M46 17L50 29L54 17ZM38 18L42 27L45 17ZM55 17L58 27L62 18ZM27 38L37 41L27 45ZM73 38L63 41L73 45Z','#B8662F',.75)+T('M31 14L32 24L39 19ZM68 14L67 24L61 19Z','#D98A7C',.8)+F(c(50,48,10,7),'#FFF4E2',0)+eyes(37)+O('M46.5 43H53.5L50 47Z','#B8604E')+L('M50 47Q48 52 44 50M50 47Q52 52 56 50M34 46L21 44M34 50L22 52M66 46L79 44M66 50L78 52'),
+fish:F('M64 50C73 37 83 29 94 27C88 42 88 60 94 75C83 71 73 63 64 50Z','#E27B43')+F('M34 32C40 15 56 17 63 24C58 29 58 36 60 42Z','#E27B43')+F('M8 51C19 25 53 25 71 50C53 77 19 76 8 51Z','#EFA253')+T('M20 66C36 72 54 68 66 52C54 76 32 78 20 66Z','#CF6836',.6)+F('M42 55C52 49 60 54 58 64C50 67 43 63 42 55Z','#E27B43')+L('M32 36C38 45 38 57 32 66M46 38Q51 42 46 46M55 42Q60 46 55 50M80 40L74 46M81 50H74M80 61L74 55')+O(c(23,46,3.6),'#4A3B33')+O(c(22,44.6,1.2),'#fff')+L('M10 54Q14 57 18 55'),
+car:F('M7 66V55C7 49 11 46 18 45L27 44L37 27C39 24 42 22 46 22H63C67 22 70 24 72 27L81 44L88 47C93 49 94 53 94 57V66C94 70 91 72 88 72H13C9 72 7 70 7 66Z','#D9745A')+T('M8 60H93V70Q50 74 8 70Z','#A84B38',.5)+F('M35 44L43 30H53V44Z','#B9DBE2')+F('M58 30H65L73 44H58Z','#B9DBE2')+L('M55 46V69M59 51H65')+F(c(28,72,11),'#5B5450')+F(c(74,72,11),'#5B5450')+F(c(28,72,4.5)+c(74,72,4.5),'#E7DFD3',0)+F(c(90,55,3.5),'#F0C75E',0),
+bike:S(c(23,66,17)+c(77,66,17),'#6A615B',4)+L('M23 66L12 54M23 66L35 78M23 66L34 54M23 66L12 78M77 66L66 54M77 66L88 78M77 66L88 54M77 66L66 78',.7)+S('M23 66L38 40H66L50 66H23M50 66L35 32M77 66L64 28','#D0633F',4.8)+S('M28 31H42','#80573D',6)+S('M64 28L76 24','#80573D',4.5)+F('M70 32H92L88 48H74Z','#DDB473')+L('M71 37H91M73 43H89M78 32L79 48M85 32L84 48')+F(c(76,29,4.5)+c(85,28,5),'#7FA873',0)+O(c(50,66,4),'#6A615B'),
+house:F('M66 14H77V38H66Z','#B9785C')+F('M21 44H79V89H21Z','#F2DDAE')+T('M62 46H78V88H62Z','#CF9F5B',.4)+F('M10 49L50 11L90 49L84 53L50 23L16 53Z','#C9674A')+F('M18 50L50 21L82 50Z','#F2DDAE',0)+F('M42 89V67C42 57 58 57 58 67V89Z','#6F9A73')+O(c(54,76,1.6),'#F0C75E')+F('M26 60H37V72H26ZM63 60H74V72H63Z','#A9D0DA')+L('M31.5 60V72M26 66H37M68.5 60V72M63 66H74')+F(c(50,42,5.5),'#A9D0DA')+F(c(20,88,9,7)+c(80,88,10,7)+c(30,90,7,5),'#86AD74',0),
+broom:R('rotate(24 50 50)',F('M46.5 1H53.5V55H46.5Z','#B07A4C')+F('M39 62H61C65 74 70 84 76 94Q50 101 24 94C30 84 35 74 39 62Z','#E6BE6C')+L('M44 66L35 93M50 66V96M56 66L65 93M47 70L43 95M53 70L57 95')+F('M41 51H59L62 64H38Z','#C9674A')+L('M40 57H60')),
+laundry:F('M20 44C14 28 30 18 42 26C46 12 58 14 60 26L56 46Z','#8DBBCB')+F('M52 44C48 30 58 20 68 25C82 22 88 34 80 45Z','#E5A09A')+F('M38 44C36 32 50 26 58 34L60 46Z','#F3E3BE')+F('M17 48H83L75 90Q50 95 25 90Z','#DDB06C')+T('M62 50H82L74 90L60 92Z','#A8743A',.4)+L('M19 60Q50 64 81 60M22 71Q50 75 78 71M24 81Q50 85 76 81M34 50L37 91M50 50V93M66 50L63 91')+F('M13 41H87V51H13Z','#C99650'),
+toothbrush:R('rotate(38 50 50)',F('M53 3H69V31H53Z','#CFE7EC')+L('M53 9H69M53 15H69M53 21H69M53 27H69')+F('M42 3C42-3 55-3 55 3V34C55 42 57 48 57 56V94C57 103 41 103 41 94V56C41 48 42 42 42 34Z','#5FA8A4')+T('M45 60H53V90H45Z','#D7EFE9',.9)+F('M68 5C76 1 80 7 75 11C81 14 79 21 73 20C76 26 70 29 67 25Z','#E9A3A5')),
+pill:R('rotate(42 50 50)',F('M32 52V26C32 2 68 2 68 26V52Z','#D4604A')+F('M32 50V74C32 98 68 98 68 74V50Z','#F6E2AF')+T('M58 52H67V74C67 86 62 90 54 92C60 84 58 66 58 52Z','#CF9A4C',.5)+O('M39 26C39 17 42 14 47 13C44 20 45 32 44 42H39Z','#fff',.7)),
+bath:S('M82 47V24C82 12 66 12 66 23','#A7A39E',5)+F(c(28,38,10)+c(42,34,12)+c(56,39,9)+c(18,43,7),'#D3EAEF')+F(c(36,16,5)+c(24,20,3.5),'#D3EAEF')+F('M27 82L22 94H32L37 84ZM73 82L78 94H68L63 84Z','#D2A14F')+F('M9 50H91C91 74 83 86 68 86H32C17 86 9 74 9 50Z','#8FC0CD')+T('M66 54H89C88 74 80 84 66 85C74 76 72 64 66 54Z','#4E8BA0',.5)+F('M5 45H95V54H5Z','#E3F0F1'),
+lotion:F('M28 6H58V14H40L28 18Z','#C78B62')+F('M46 13H55V28H46Z','#D9A67F')+F('M39 26H62V37H39Z','#C78B62')+F('M29 46C29 38 35 35 42 35H59C66 35 72 38 72 46V86C72 92 68 95 63 95H38C33 95 29 92 29 86Z','#E9AFA5')+T('M61 38C70 38 71 44 71 50V84C71 91 66 94 60 94Z','#BF6E66',.45)+F('M29 54H72V80H29Z','#FFF4E2')+F('M50 76C40 72 41 62 50 57C60 62 60 72 50 76Z','#86AD74')+L('M50 60V76'),
+fire:F('M50 4C56 21 80 34 80 61C80 82 67 95 50 95C33 95 20 82 20 63C20 48 29 42 33 29C40 35 42 40 43 45C50 34 52 19 50 4Z','#E0673A')+F('M52 42C56 54 67 60 67 74C67 86 60 92 50 92C40 92 33 85 33 75C33 66 40 63 42 55C46 58 47 61 48 64C52 58 53 50 52 42Z','#F2B04C',0)+F('M51 66C53 73 59 75 59 82C59 88 55 91 50 91C45 91 41 88 41 83C41 77 49 75 51 66Z','#FBE6A2',0),
+snowflake:[0,60,120,180,240,300].map(a=>R(`rotate(${a} 50 50)`,S('M50 50V7M50 23L39 13M50 23L61 13M50 36L41 28M50 36L59 28','#6FA9C6',5))).join('')+F(c(50,50,7),'#B9DDEA',0),
+water:F(c(50,88,33,7),'#B7D7DE',0)+F('M50 6C58 24 76 40 76 58C76 74 64 83 50 83C36 83 24 74 24 58C24 40 42 24 50 6Z','#7FB4C6')+T('M66 40C78 58 73 79 50 81C64 73 69 60 66 40Z','#3F7F9C',.75)+O('M35 57C35 49 39 43 43 38C43 47 41 54 41 63C41 69 35 66 35 57Z','#fff',.75)+L('M24 89Q50 98 76 89'),
+extinguisher:S('M44 23C20 20 17 40 21 60','#5B5450',5)+F('M15 58H27L30 74H12Z','#5B5450')+F('M46 18H60V34H46Z','#B5AFA8')+F('M40 6L74 10V17L44 19Z','#5B5450')+F('M34 44C34 28 72 28 72 44V88C72 93 69 96 64 96H42C37 96 34 93 34 88Z','#D2523C')+T('M60 34C70 36 71 42 71 48V86C71 93 66 95 58 95C64 78 63 52 60 34Z','#8E2C22',.45)+F('M34 54H72V76H34Z','#FFF4E2')+F('M53 57C54 62 61 64 61 70C61 74 57 75 53 75C49 75 45 74 45 70C45 65 51 63 53 57Z','#EFA253',0)+F(c(66,25,5.5),'#F3E3BE'),
+battery:F('M39 6H61V20H39Z','#A7A39E')+F('M31 17H69C75 17 78 20 78 26V87C78 93 75 96 69 96H31C25 96 22 93 22 87V26C22 20 25 17 31 17Z','#E9E3D6')+F('M29 44H71V89H29Z','#84B173',0)+T('M60 45H71V89H60Z','#4F8052',.45)+F('M56 28L35 60H48L43 86L66 51H53Z','#F0C255'),
+toiletpaper:F('M16 27V74C16 92 74 92 74 74V27Z','#E9E1D6')+T('M54 40H73V76C70 84 62 87 54 87Z','#A99C93',.4)+F('M62 38Q74 36 74 27V80Q76 90 90 91V44Q76 42 74 27Q73 36 62 38Z','#F1EAE0')+F(c(45,27,29,14),'#F6F0E7')+F(c(45,27,11,5.5),'#B58A66')+L('M23 28C24 20 34 17 45 17M75 66Q80 72 90 73')+T(c(28,54,3.5)+c(42,62,3.5)+c(29,72,3.5)+c(45,80,3.5)+c(60,56,3.5)+c(61,73,3.5),'#D98A7C',.6),
+paw:F('M50 47C64 47 80 65 78 78C76 91 62 90 50 86C38 90 24 91 22 78C20 65 36 47 50 47Z','#A8714C')+F(c(17,46,9,12.5),'#B9845C')+F(c(37,25,10,14),'#B9845C')+F(c(63,25,10,14),'#B9845C')+F(c(83,46,9,12.5),'#B9845C')+T('M32 74C38 60 60 58 68 74C60 68 42 68 32 74Z','#E5A09A',.6),
+books:F('M13 71H86V91H13Z','#6C9FB4')+F('M76 75H88V87H76Z','#FFF4E2')+F('M20 51H80V71H20Z','#D0704F')+F('M18 55H29V67H18Z','#FFF4E2')+F('M15 32H76V51H15Z','#7FA873')+F('M67 36H78V47H67Z','#FFF4E2')+L('M22 71V91M28 71V91M70 51V71M22 32V51M78 81H88M18 61H29M68 41H78')+F('M42 31C32 32 30 18 38 15C42 13 44 15 46 16C50 13 58 14 58 22C58 30 52 33 46 31Z','#D9594A')+L('M46 16Q46 10 50 7'),
+laptop:F('M20 18H80C84 18 86 20 86 24V70H14V24C14 20 16 18 20 18Z','#8F8983')+F('M21 25H79V63H21Z','#BFDDE3')+S('M45 45C45 40 53 40 53 46C53 54 40 54 38 45C37 35 54 32 60 42C62 47 61 50 60 53','#D0633F',4)+F('M4 70H96L91 82Q50 85 9 82Z','#C2BBB2')+L('M40 71L42 75H58L60 71'),
+socks:R('translate(-19 -5)',sock('#8DBBCB','#4E8BA0'))+R('translate(12 7)',sock('#EDB9A0','#C9593C')),
+swirl:S('M50 55C49 47 61 46 61 56C61 68 41 69 36 56C30 38 52 24 70 36C90 50 83 82 56 87C32 90 14 74 15 50','#D0633F',11),
+};
+
+// Paint wash behind an icon, one per status
+const BLOB='M12 22C26 5 70 4 86 20C99 38 95 76 82 88C62 99 26 97 12 84C1 66 2 38 12 22Z';
+const WASH=Object.fromEntries(Object.entries({overdue:'#F2B9A0',due_soon:'#F2D590',on_track:'#C6D9BD'}).map(([k,f])=>[k,T(BLOB,f)]));
+
+const DOTS=[[76.5,60.4],[63.8,80.4],[40.6,85.5],[20.6,72.8],[15.5,49.6],[28.2,29.6],[51.4,24.5],[71.4,37.2]];
+const E='fill="none" stroke="#4A423B" stroke-linecap="round"',cheek=f=>O(c(31,59,4.5)+c(62,59,4.5),f,.5);
+const FACES={
+neutral:O(c(38,52,3.6)+c(55,50,3.6)+c(46.5,62,3,3.6),'#4A423B')+cheek('#E0A63C'),
+happy:`<path d="M34 51Q38 47 42 51M51 51Q55 47 59 51" ${E} stroke-width="3"/>${cheek('#E0A63C')}<path d="M40 59Q46.5 67 53 59" ${E} stroke-width="2.4"/>`,
+worried:O(c(38,53,3.6)+c(55,53,3.6),'#4A423B')+cheek('#E06B3C')+`<path d="M41 65Q46.5 60 52 65" ${E} stroke-width="2.4"/>`};
+const body=W(DOTS.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9.5" fill="#F3C4AF"/>`).join(''),.85)
+ +F(c(46,55,28),'#F0B9A0')+O(c(46,60,18,14.5),'#FFF9EF',.88)
+ +P(DOTS.map(([x,y])=>{if(x>70)return'';const a=Math.atan2(y-55,x-46),q=t=>`${x+9.5*Math.cos(a+t)} ${y+9.5*Math.sin(a+t)}`;return p(`M${q(-1.5)}A9.5 9.5 0 0 1 ${q(1.5)}`)}).join(''));
+const LOOPIE={...Object.fromEntries(Object.entries(FACES).map(([k,f])=>[k,body+f])),
+ tail:S('M78 66C96 68 104 54 94 44C86 37 75 43 78 51C80 57 89 57 89 51','#D0633F',8)};
+
+// render.mjs reads data-out and the position of each drawing from here.
+const all={...ART,...Object.fromEntries(Object.entries(WASH).map(([k,v])=>['wash-'+k,v]))};
+const names=Object.keys(all),top0=192*Math.ceil(names.length/6);
+document.body.insertAdjacentHTML('beforeend',
+ names.map((n,i)=>`<svg data-out="icons/${n}" viewBox="-4 -4 108 108" width="192" height="192" style="left:${i%6*192}px;top:${(i/6|0)*192}px">${all[n]}</svg>`).join('')
+ +Object.keys(LOOPIE).map((n,i)=>`<svg data-out="loopie/${n}" viewBox="0 0 110 100" width="440" height="400" style="left:${i%2*440}px;top:${top0+(i/2|0)*400}px">${LOOPIE[n]}</svg>`).join(''));
+</script></html>

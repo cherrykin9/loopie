@@ -1,3 +1,5 @@
+import { ItemIcon } from "@/components/ItemIcon";
+
 const ICONS = [
   "🪴", "🌵", "🐶", "🐱", "🐟", "🚗", "🚲", "🏠",
   "🧹", "🧺", "🪥", "💊", "🛁", "🧴", "🔥", "❄️",
@@ -18,11 +20,12 @@ export function IconPicker({
           key={icon}
           type="button"
           onClick={() => onChange(icon)}
-          className={`text-xl aspect-square rounded-xl flex items-center justify-center transition-colors ${
+          aria-pressed={value === icon}
+          className={`aspect-square rounded-xl flex items-center justify-center transition-colors ${
             value === icon ? "bg-terracotta-soft ring-2 ring-terracotta" : "bg-cream"
           }`}
         >
-          {icon}
+          <ItemIcon icon={icon} size={40} labelled />
         </button>
       ))}
     </div>

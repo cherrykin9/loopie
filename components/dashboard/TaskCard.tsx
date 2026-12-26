@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { dueDetail, statusLabel, type TaskWithStatus } from "@/lib/tasks";
 import { markTaskDone } from "@/app/actions";
+import { ItemIcon } from "@/components/ItemIcon";
 
-const STATUS_STYLES: Record<TaskWithStatus["status"], { border: string; iconBg: string; badge: string }> = {
-  overdue: { border: "border-l-red-orange", iconBg: "bg-terracotta-soft", badge: "bg-red-orange" },
-  due_soon: { border: "border-l-amber", iconBg: "bg-amber-soft", badge: "bg-amber" },
-  on_track: { border: "border-l-sage", iconBg: "bg-sage-soft", badge: "bg-sage" },
+const STATUS_STYLES: Record<TaskWithStatus["status"], { wash: string; badge: string }> = {
+  overdue: { wash: "bg-[url(/icons/wash-overdue.webp)]", badge: "bg-red-orange" },
+  due_soon: { wash: "bg-[url(/icons/wash-due_soon.webp)]", badge: "bg-amber" },
+  on_track: { wash: "bg-[url(/icons/wash-on_track.webp)]", badge: "bg-sage" },
 };
 
 export function TaskCard({
@@ -30,10 +31,10 @@ export function TaskCard({
   return (
     <div
       onClick={() => onSelect(task)}
-      className={`w-full flex items-center gap-3 bg-card-bg rounded-2xl px-4 py-3.5 border-l-4 ${style.border} shadow-[0_2px_10px_rgba(74,66,59,0.06)] text-left cursor-pointer`}
+      className={`w-full flex items-center gap-2.5 bg-card-bg rounded-2xl pl-2 pr-3 py-2.5 border border-[#E9DFD1] text-left cursor-pointer`}
     >
-      <span className={`w-11 h-11 shrink-0 rounded-xl ${style.iconBg} flex items-center justify-center text-xl leading-none`}>
-        {task.item_icon}
+      <span className={`w-[54px] h-[54px] shrink-0 bg-contain ${style.wash} flex items-center justify-center`}>
+        <ItemIcon icon={task.item_icon} size={46} />
       </span>
       <span className="flex-1 min-w-0">
         <span className="block font-bold text-sm text-charcoal truncate">{task.item_name}</span>
