@@ -81,9 +81,13 @@ export default function WelcomePage() {
         </ol>
 
         <div className="max-w-[560px] mx-auto text-center mt-16">
-          <h2 className="text-xl font-extrabold">It’s private, sorry</h2>
+          <h2 className="text-xl font-extrabold">Want one for your home?</h2>
           <p className="mt-1">
-            Loopie only looks after my own household, so there’s no sign-up. If you live here, you know what to do.
+            Loopie only looks after my own household for now, so there’s no sign-up.{" "}
+            <a href="https://yuenyimun.netlify.app/#contact" className="underline font-semibold">
+              Message me
+            </a>{" "}
+            if you’d like one too.
           </p>
           <Link
             href="/login"
